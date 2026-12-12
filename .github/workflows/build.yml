@@ -28,6 +28,14 @@ jobs:
       - name: Install Buildozer
         run: pip install buildozer cython
 
+              - name: Use the runner's stable Android SDK
+        run: |
+          sudo chown -R $USER $ANDROID_HOME
+          yes | $ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager --licenses || true
+          $ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager "platform-tools" "build-tools;34.0.0" "platforms;android-33"
+          mkdir -p ~/.buildozer/android/platform
+          ln -sfn $ANDROID_HOME ~/.buildozer/android/platform/android-sdk
+
       - name: Build APK
         run: buildozer -v android debug
 
