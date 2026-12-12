@@ -1,0 +1,191 @@
+{
+  "name": "Desert Storm",
+  "level_length": 15000,
+  "difficulty": "medium",
+  "boss_section_start": 14000,
+  "music": "./helicopter-shoot/sounds/audio2.ogg",
+  "background_speed": 2.0,
+  "sections": [
+    {
+      "name": "Desert Entry",
+      "start": 0,
+      "end": 3000,
+      "enemies": [
+        {
+          "id": "e1", 
+          "type": "fast", 
+          "x": 800, 
+          "y": 150
+        },
+        {
+          "id": "e2", 
+          "type": "fast", 
+          "x": 1000, 
+          "y": 400
+        },
+        {
+          "id": "e3", 
+          "type": "basic", 
+          "x": 1400, 
+          "y": 250
+        },
+        {
+          "id": "e4", 
+          "type": "basic", 
+          "x": 1700, 
+          "y": 350
+        },
+        {
+          "id": "e5", 
+          "type": "tank", 
+          "x": 2200, 
+          "y": 280
+        },
+        {
+          "id": "e6", 
+          "type": "basic", 
+          "x": 2600, 
+          "y": 180
+        }
+      ],
+      "collectibles": [
+        {
+          "id": "c1", 
+          "type": "ammo", 
+          "x": 1100, 
+          "y": 275
+        },
+        {
+          "id": "c2", 
+          "type": "coin", 
+          "x": 1600, 
+          "y": 320
+        },
+        {
+          "id": "c3", 
+          "type": "health", 
+          "x": 2400, 
+          "y": 240
+        }
+      ],
+      "powerups": [
+        {
+          "id": "p1", 
+          "type": "rapid_fire", 
+          "x": 2000, 
+          "y": 300}
+      ]
+    },
+    {
+      "name": "Sandstorm Squadron",
+      "start": 3000,
+      "end": 6000,
+      "enemies": [
+        {"id": "e7", "type": "formation", "x": 3200, "y": 120},
+        {"id": "e8", "type": "formation", "x": 3200, "y": 240},
+        {"id": "e9", "type": "formation", "x": 3200, "y": 360},
+        {"id": "e10", "type": "fast", "x": 3700, "y": 100},
+        {"id": "e11", "type": "fast", "x": 3900, "y": 450},
+        {"id": "e12", "type": "tank", "x": 4400, "y": 250},
+        {"id": "e13", "type": "formation", "x": 4900, "y": 180},
+        {"id": "e14", "type": "formation", "x": 4900, "y": 340},
+        {"id": "e15", "type": "basic", "x": 5400, "y": 260}
+      ],
+      "collectibles": [
+        {"id": "c4", "type": "iceball", "x": 3500, "y": 280},
+        {"id": "c5", "type": "ammo", "x": 4200, "y": 350},
+        {"id": "c6", "type": "coin", "x": 4700, "y": 300},
+        {"id": "c7", "type": "health", "x": 5600, "y": 260}
+      ],
+      "powerups": []
+    },
+    {
+      "name": "Heavy Assault",
+      "start": 6000,
+      "end": 9000,
+      "enemies": [
+        {"id": "e16", "type": "tank", "x": 6300, "y": 150},
+        {"id": "e17", "type": "tank", "x": 6300, "y": 400},
+        {"id": "e18", "type": "formation", "x": 6800, "y": 200},
+        {"id": "e19", "type": "formation", "x": 7000, "y": 280},
+        {"id": "e20", "type": "formation", "x": 7200, "y": 360},
+        {"id": "e21", "type": "fast", "x": 7600, "y": 140},
+        {"id": "e22", "type": "fast", "x": 7800, "y": 420},
+        {"id": "e23", "type": "tank", "x": 8300, "y": 270},
+        {"id": "e24", "type": "basic", "x": 8600, "y": 190},
+        {"id": "e25", "type": "basic", "x": 8600, "y": 380}
+      ],
+      "collectibles": [
+        {"id": "c8", "type": "health", "x": 6600, "y": 280},
+        {"id": "c9", "type": "ammo", "x": 7400, "y": 300},
+        {"id": "c10", "type": "iceball", "x": 8000, "y": 250},
+        {"id": "c11", "type": "coin", "x": 8500, "y": 320}
+      ],
+      "powerups": [
+        {"id": "p2", "type": "double_damage", "x": 7900, "y": 350}
+      ]
+    },
+    {
+      "name": "Elite Forces",
+      "start": 9000,
+      "end": 12000,
+      "enemies": [
+        {"id": "e26", "type": "formation", "x": 9200, "y": 100},
+        {"id": "e27", "type": "formation", "x": 9200, "y": 200},
+        {"id": "e28", "type": "formation", "x": 9200, "y": 300},
+        {"id": "e29", "type": "formation", "x": 9200, "y": 400},
+        {"id": "e30", "type": "tank", "x": 9700, "y": 180},
+        {"id": "e31", "type": "tank", "x": 9700, "y": 370},
+        {"id": "e32", "type": "fast", "x": 10200, "y": 140},
+        {"id": "e33", "type": "fast", "x": 10400, "y": 410},
+        {"id": "e34", "type": "tank", "x": 10900, "y": 260},
+        {"id": "e35", "type": "formation", "x": 11400, "y": 200},
+        {"id": "e36", "type": "formation", "x": 11400, "y": 340}
+      ],
+      "collectibles": [
+        {"id": "c12", "type": "health", "x": 9500, "y": 270},
+        {"id": "c13", "type": "ammo", "x": 10000, "y": 300},
+        {"id": "c14", "type": "coin", "x": 10600, "y": 350},
+        {"id": "c15", "type": "iceball", "x": 11200, "y": 280}
+      ],
+      "powerups": [
+        {"id": "p3", "type": "shield", "x": 10700, "y": 320}
+      ]
+    },
+    {
+      "name": "Final Stand",
+      "start": 12000,
+      "end": 14000,
+      "enemies": [
+        {"id": "e37", "type": "tank", "x": 12200, "y": 200},
+        {"id": "e38", "type": "tank", "x": 12200, "y": 350},
+        {"id": "e39", "type": "formation", "x": 12600, "y": 140},
+        {"id": "e40", "type": "formation", "x": 12800, "y": 260},
+        {"id": "e41", "type": "formation", "x": 13000, "y": 380},
+        {"id": "e42", "type": "fast", "x": 13400, "y": 180},
+        {"id": "e43", "type": "fast", "x": 13600, "y": 370}
+      ],
+      "collectibles": [
+        {"id": "c16", "type": "health", "x": 12400, "y": 280},
+        {"id": "c17", "type": "ammo", "x": 12900, "y": 300},
+        {"id": "c18", "type": "coin", "x": 13500, "y": 270}
+      ],
+      "powerups": [
+        {"id": "p4", "type": "spread_shot", "x": 13200, "y": 320}
+      ]
+    },
+    {
+      "name": "Boss Fight",
+      "start": 14000,
+      "end": 15000,
+      "enemies": [
+        {"id": "boss1", "type": "boss", "x": 14400, "y": 270}
+      ],
+      "collectibles": [
+        {"id": "c19", "type": "health", "x": 14200, "y": 300},
+        {"id": "c20", "type": "ammo", "x": 14200, "y": 240}
+      ],
+      "powerups": []
+    }
+  ]
+}

@@ -1,0 +1,385 @@
+{
+  "name": "Training Flight",
+  "level_length": 12000,
+  "difficulty": "easy",
+  "boss_section_start": 11000,
+  "music": "./helicopter-shoot/sounds/mother_lullaby.wav",
+  "background_speed": 1.0,
+  "sections": [
+    {
+      "name": "Introduction - Learning the Basics",
+      "start": 0,
+      "end": 2500,
+      "enemies": [
+        {
+          "id": "e1",
+          "type": "basic",
+          "x": 1000,
+          "y": 200
+        },
+        {
+          "id": "e2",
+          "type": "basic",
+          "x": 1500,
+          "y": 350
+        },
+        {
+          "id": "e3",
+          "type": "basic",
+          "x": 2000,
+          "y": 250
+        }
+      ],
+      "collectibles": [
+        {
+          "id": "c1",
+          "type": "ammo",
+          "x": 1200,
+          "y": 300
+        },
+        {
+          "id": "c2",
+          "type": "health",
+          "x": 1700,
+          "y": 200
+        }
+      ],
+      "powerups": []
+    },
+    {
+      "name": "First Wave",
+      "start": 2500,
+      "end": 4500,
+      "enemies": [
+        {
+          "id": "e4",
+          "type": "basic",
+          "x": 2700,
+          "y": 150
+        },
+        {
+          "id": "e5",
+          "type": "basic",
+          "x": 2900,
+          "y": 400
+        },
+        {
+          "id": "e6",
+          "type": "fast",
+          "x": 3300,
+          "y": 250
+        },
+        {
+          "id": "e7",
+          "type": "basic",
+          "x": 3700,
+          "y": 180
+        },
+        {
+          "id": "e8",
+          "type": "basic",
+          "x": 4000,
+          "y": 380
+        }
+      ],
+      "collectibles": [
+        {
+          "id": "c3",
+          "type": "coin",
+          "x": 3000,
+          "y": 275
+        },
+        {
+          "id": "c4",
+          "type": "ammo",
+          "x": 3500,
+          "y": 320
+        },
+        {
+          "id": "c5",
+          "type": "coin",
+          "x": 4200,
+          "y": 260
+        }
+      ],
+      "powerups": [
+        {
+          "id": "p1",
+          "type": "rapid_fire",
+          "x": 3800,
+          "y": 280
+        }
+      ]
+    },
+    {
+      "name": "Formation Practice",
+      "start": 4500,
+      "end": 6500,
+      "enemies": [
+        {
+          "id": "e9",
+          "type": "formation",
+          "x": 4800,
+          "y": 150
+        },
+        {
+          "id": "e10",
+          "type": "formation",
+          "x": 4800,
+          "y": 250
+        },
+        {
+          "id": "e11",
+          "type": "formation",
+          "x": 4800,
+          "y": 350
+        },
+        {
+          "id": "e12",
+          "type": "basic",
+          "x": 5300,
+          "y": 200
+        },
+        {
+          "id": "e13",
+          "type": "fast",
+          "x": 5700,
+          "y": 380
+        },
+        {
+          "id": "e14",
+          "type": "basic",
+          "x": 6000,
+          "y": 280
+        }
+      ],
+      "collectibles": [
+        {
+          "id": "c6",
+          "type": "health",
+          "x": 5100,
+          "y": 300
+        },
+        {
+          "id": "c7",
+          "type": "iceball",
+          "x": 5500,
+          "y": 250
+        },
+        {
+          "id": "c8",
+          "type": "coin",
+          "x": 6200,
+          "y": 340
+        }
+      ],
+      "powerups": []
+    },
+    {
+      "name": "Heavy Resistance",
+      "start": 6500,
+      "end": 8500,
+      "enemies": [
+        {
+          "id": "e15",
+          "type": "tank",
+          "x": 6800,
+          "y": 250
+        },
+        {
+          "id": "e16",
+          "type": "basic",
+          "x": 7200,
+          "y": 150
+        },
+        {
+          "id": "e17",
+          "type": "basic",
+          "x": 7200,
+          "y": 400
+        },
+        {
+          "id": "e18",
+          "type": "fast",
+          "x": 7600,
+          "y": 280
+        },
+        {
+          "id": "e19",
+          "type": "formation",
+          "x": 8000,
+          "y": 180
+        },
+        {
+          "id": "e20",
+          "type": "formation",
+          "x": 8000,
+          "y": 320
+        }
+      ],
+      "collectibles": [
+        {
+          "id": "c9",
+          "type": "ammo",
+          "x": 7000,
+          "y": 300
+        },
+        {
+          "id": "c10",
+          "type": "health",
+          "x": 7500,
+          "y": 250
+        },
+        {
+          "id": "c11",
+          "type": "coin",
+          "x": 8200,
+          "y": 280
+        }
+      ],
+      "powerups": [
+        {
+          "id": "p2",
+          "type": "double_damage",
+          "x": 7800,
+          "y": 360
+        }
+      ]
+    },
+    {
+      "name": "Final Approach",
+      "start": 8500,
+      "end": 11000,
+      "enemies": [
+        {
+          "id": "e21",
+          "type": "formation",
+          "x": 8700,
+          "y": 120
+        },
+        {
+          "id": "e22",
+          "type": "formation",
+          "x": 8700,
+          "y": 240
+        },
+        {
+          "id": "e23",
+          "type": "formation",
+          "x": 8700,
+          "y": 360
+        },
+        {
+          "id": "e24",
+          "type": "tank",
+          "x": 9200,
+          "y": 200
+        },
+        {
+          "id": "e25",
+          "type": "tank",
+          "x": 9200,
+          "y": 350
+        },
+        {
+          "id": "e26",
+          "type": "fast",
+          "x": 9600,
+          "y": 150
+        },
+        {
+          "id": "e27",
+          "type": "fast",
+          "x": 9800,
+          "y": 420
+        },
+        {
+          "id": "e28",
+          "type": "basic",
+          "x": 10200,
+          "y": 280
+        },
+        {
+          "id": "e29",
+          "type": "formation",
+          "x": 10500,
+          "y": 200
+        },
+        {
+          "id": "e30",
+          "type": "formation",
+          "x": 10500,
+          "y": 340
+        }
+      ],
+      "collectibles": [
+        {
+          "id": "c12",
+          "type": "health",
+          "x": 9000,
+          "y": 280
+        },
+        {
+          "id": "c13",
+          "type": "ammo",
+          "x": 9500,
+          "y": 300
+        },
+        {
+          "id": "c14",
+          "type": "iceball",
+          "x": 10000,
+          "y": 260
+        },
+        {
+          "id": "c15",
+          "type": "coin",
+          "x": 10300,
+          "y": 350
+        },
+        {
+          "id": "c16",
+          "type": "coin",
+          "x": 10700,
+          "y": 240
+        }
+      ],
+      "powerups": [
+        {
+          "id": "p3",
+          "type": "spread_shot",
+          "x": 9900,
+          "y": 290
+        }
+      ]
+    },
+    {
+      "name": "Boss Fight",
+      "start": 11000,
+      "end": 12000,
+      "enemies": [
+        {
+          "id": "boss1",
+          "type": "boss",
+          "x": 11300,
+          "y": 250
+        }
+      ],
+      "collectibles": [
+        {
+          "id": "c17",
+          "type": "health",
+          "x": 11100,
+          "y": 300
+        },
+        {
+          "id": "c18",
+          "type": "ammo",
+          "x": 11100,
+          "y": 250
+        }
+      ],
+      "powerups": []
+    }
+  ]
+}

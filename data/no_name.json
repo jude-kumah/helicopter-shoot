@@ -1,0 +1,129 @@
+{
+  "name": "Desert Storm",
+  "level_length": 12000,
+  "background": "desert",
+  "music": "desert_theme.ogg",
+  "sections": [
+    {
+      "name": "Opening",
+      "start": 0,
+      "end": 3000,
+      "background_speed": 1.0,
+      "enemies": [
+        {
+          "id": "e1",
+          "type": "basic",
+          "x": 500,
+          "y": 150,
+          "health": 100,
+          "speed": 2
+        },
+        {
+          "id": "e2",
+          "type": "basic",
+          "x": 800,
+          "y": 300,
+          "health": 100,
+          "speed": 2
+        },
+        {
+          "id": "e3",
+          "type": "scout",
+          "x": 1200,
+          "y": 200,
+          "health": 50,
+          "speed": 4
+        }
+      ],
+      "collectibles": [
+        {
+          "id": "c1",
+          "type": "ammo",
+          "x": 600,
+          "y": 250,
+          "amount": 10
+        },
+        {
+          "id": "c2",
+          "type": "health",
+          "x": 1000,
+          "y": 350,
+          "amount": 25
+        }
+      ]
+    },
+    {
+      "name": "Wave Attack",
+      "start": 3000,
+      "end": 6000,
+      "background_speed": 1.2,
+      "enemies": [
+        {
+          "id": "e4",
+          "type": "formation",
+          "x": 3200,
+          "y": 150,
+          "health": 150,
+          "speed": 2,
+          "formation_offset": 0
+        },
+        {
+          "id": "e5",
+          "type": "formation",
+          "x": 3200,
+          "y": 250,
+          "health": 150,
+          "speed": 2,
+          "formation_offset": 100
+        },
+        {
+          "id": "e6",
+          "type": "formation",
+          "x": 3200,
+          "y": 350,
+          "health": 150,
+          "speed": 2,
+          "formation_offset": 200
+        }
+      ],
+      "collectibles": [
+        {
+          "id": "c3",
+          "type": "power_up",
+          "x": 3500,
+          "y": 250,
+          "power_type": "rapid_fire"
+        }
+      ]
+    },
+    {
+      "name": "Boss",
+      "start": 6000,
+      "end": 12000,
+      "background_speed": 1.5,
+      "enemies": [
+        {
+          "id": "boss1",
+          "type": "boss",
+          "x": 7000,
+          "y": 250,
+          "health": 1000,
+          "speed": 1,
+          "attack_pattern": "spread_shot",
+          "phase_changes": [500, 250]
+        }
+      ],
+      "collectibles": [
+        {
+          "id": "c4",
+          "type": "health",
+          "x": 6500,
+          "y": 300,
+          "amount": 50
+        }
+      ]
+    }
+  ]
+}
+
+
