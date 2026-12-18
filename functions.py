@@ -7,41 +7,71 @@ import ui_elements as ui
 import variables as v
 import collectives as col
 import boss_system as bs
-from powerup_system import powerup_manager
+from powerup_system import PowerUp, powerup_manager
 from explosion_system import Explosion, ExplosionParticle
 
-def screen_shake(camera_offset, intensity=5, duration=10):
+
+score_start_time = pygame.time.get_ticks()
+
+def reset_score_timer():
+    global score_start_time
+    score_start_time = pygame.time.get_ticks()
+
+class ScreenShake:
     """
-    Screen shake effect for big explosions
-    
+    Screen shake = camera wobble for impact (big explosions, boss, getting hit).
+
     TEACHING NOTES:
     ---------------
-    Screen shake = camera wobble for impact.
-    
-    How it works:
-    1. Offset camera position randomly
-    2. Decrease offset each frame
-    3. Return to normal after duration
-    
-    Apply to your draw calls:
-        screen.blit(image, (x + shake_x, y + shake_y))
-    
-    USAGE:
-    ------
-    When boss explodes:
-        shake_x, shake_y = screen_shake(0, intensity=10, duration=20)
+    A shake is NOT one random number. It is a short event with 4 steps:
+    1. START   -> shake.start(intensity, duration)   when something explodes
+    2. UPDATE  -> shake.update()      once per frame: a new random offset, a bit weaker each time
+    3. APPLY   -> shake.apply(screen) shifts everything drawn so far by that offset
+    4. END     -> after `duration` milliseconds the offset is (0, 0) again
+
+    Time is counted in milliseconds (not frames), so a shake lasts the same
+    on a fast PC and on a slow phone.
     """
 
-    if duration <= 0:
-        return 0, 0
-    
-    shake_x = random.randint(-intensity, intensity)
-    shake_y = random.randint(-intensity, intensity)
+    def __init__(self):
+        self.intensity = 0.0     # strongest wobble, in pixels
+        self.duration = 1        # how long it lasts, in milliseconds
+        self.start_time = 0      # when it started
+        self.offset = (0, 0)     # the shift to apply this frame
 
-    return shake_x, shake_y
+    def _strength_left(self):
+        """1.0 right after start(), fading down to 0.0 at the end"""
+        elapsed = pygame.time.get_ticks() - self.start_time
+        if elapsed >= self.duration:
+            return 0.0
+        return 1.0 - elapsed / self.duration
+
+    def start(self, intensity=8, duration=400):
+        """intensity = biggest shake in pixels, duration = milliseconds"""
+        # a small shake must never cut a bigger one short
+        if intensity >= self.intensity * self._strength_left():
+            self.intensity = intensity
+            self.duration = max(1, duration)
+            self.start_time = pygame.time.get_ticks()
+
+    def update(self):
+        """Call ONCE per frame. Picks this frame's random offset."""
+        amount = int(self.intensity * self._strength_left())
+        if amount < 1:
+            self.offset = (0, 0)
+        else:
+            self.offset = (random.randint(-amount, amount), random.randint(-amount, amount))
+        return self.offset
+
+    def apply(self, win):
+        """Shift everything drawn on `win` so far. Call after the world is drawn, before the HUD."""
+        dx, dy = self.offset
+        if dx or dy:
+            win.scroll(dx, dy)
 
 
-shake_x, shake_y = screen_shake(0, intensity=10, duration=20)
+shake = ScreenShake()       # the one shared shake used by the whole game
+shake_x, shake_y = 0, 0     # old background offset: keep at 0 (it used to be random ONCE at start-up)
 
 def draw_bg(sky, mount, win, scroll):
     sky_width = sky.get_width()
@@ -62,10 +92,15 @@ def draw_text(text, x, y, win):
     win.blit(img, (x, y))
 
 def update_score(x, y, win):
-    time = int(pygame.time.get_ticks() / 1000)
-    score = c.SYSTEM_FONT.render(f'Score : {time}', True, c.NICEBLUE)
-    score_rect = score.get_rect(topleft=(x, y))
-    win.blit(score, score_rect)
+    elapsed_time = (pygame.time.get_ticks() - score_start_time) // 1000
+
+    score = c.SYSTEM_FONT.render(
+        f'Score: {elapsed_time}',
+        True,
+        c.NICEBLUE
+    )
+
+    win.blit(score, (x, y))
 
 def draw_and_update(win):
     # draw and update sprite groups
@@ -83,17 +118,17 @@ def draw_and_update(win):
     for boss in g.boss_group:
         boss.draw(win)
 
-    g.bullet_group.update()
-    g.bullet_group.draw(win)
+    g.ammo_group.update()
+    g.ammo_group.draw(win)
 
     g.fireball_group.update()
     g.fireball_group.draw(win)
 
-    g.iceball_group.update()
-    g.iceball_group.draw(win)
+    g.bullet_group.update()
+    g.bullet_group.draw(win)
 
-    g.coins_group.update()
-    g.coins_group.draw(win)
+    g.powerup_group.update()
+    g.powerup_group.draw(win)
 
     g.collective_group.update()
     g.collective_group.draw(win)
@@ -107,6 +142,8 @@ def draw_and_update(win):
     g.explosion_group.draw(win)
     g.particle_group.draw(win)
 
+    # Draw power-up notifications and timers
+    powerup_manager.draw_hud(win, ch.hero)
 
 def spawn_objects_from_level(level_manager, scroll, hero):
     """
@@ -162,21 +199,28 @@ def spawn_objects_from_level(level_manager, scroll, hero):
 
             # Create appropriate collectible based on type
             if col_data['type'] == 'health':
-                collectible = col.Collective(screen_x, screen_y, ch.hero, 'Health')
+                collectible = col.Collective(screen_x, screen_y, ch.hero, 'HealthBox')
                 g.collective_group.add(collectible)
 
-            elif col_data['type'] == 'ammo':
-                ammo = col.Bullet(screen_x, screen_y, 'Fireball', -1)
-                g.bullet_group.add(ammo)
+            elif col_data['type'] == 'fireball':
+                fireball = col.Bullet(screen_x, screen_y, 'Fireball', -1)
+                g.fireball_group.add(fireball)
 
-            elif col_data['type'] == 'coin':
-                coin = col.AnimativeCoin(screen_x, screen_y, ch.hero)
-                g.coins_group.add(coin)
+            elif col_data['type'] == 'bullet':
+                bullet = col.Bullet(screen_x, screen_y, 'Bullet', -1)
+                g.bullet_group.add(bullet)
 
-            elif col_data['type'] == 'iceball':
-                iceball = col.Bullet(screen_x, screen_y, 'Iceball', -1)
-                g.iceball_group.add(iceball)
-    
+    # Spawn power-ups
+    for powerup_data in spawnable.get('powerups', []):
+        screen_x = powerup_data['x'] + scroll
+        screen_y = powerup_data['y']
+
+        powerup = PowerUp(
+            screen_x,
+            screen_y,
+            powerup_data['type']
+        )
+        g.powerup_group.add(powerup)
 
 def check_level_completion(level_manager, hero):
     """
@@ -221,11 +265,10 @@ def handle_level_complete_screen(win):
 
     # Stats (you can add score, time, etc.)
     font_medium = pygame.font.SysFont('arialblack', 24)
-    time = int(pygame.time.get_ticks() / 1000)
+    time = (pygame.time.get_ticks() - score_start_time) // 1000
     stats_text = font_medium.render(f'Time: {time}s', True, c.WHITE)
-    starts_rect = stats_text.get_rect(center=(c.SCREEN_WIDTH // 2, 2800))
+    starts_rect = stats_text.get_rect(center=(c.SCREEN_WIDTH // 2, 280))
     win.blit(stats_text, starts_rect)
-
 
 # Buttons would go here (Continue, Restat, Menu)
 # You can resuse your existing button system
@@ -260,75 +303,70 @@ def handle_collisions():
     Docstring for handle_collisions
 
     Handle all game collisions
+    - Player ammo vs enemies
     - Player bullets vs enemies
     - Enemy fireballs vs player
     - Collectible vs player
     """
 
-    # Player bullets hit enemies
-    for bullet in g.bullet_group:
+    # Player ammo hit enemies
+    for ammo in g.ammo_group:
         # return a list of all sprites that collided
-        hit_enemies = pygame.sprite.spritecollide(bullet, g.enemy_group, False)
-        hit_boss = pygame.sprite.spritecollide(bullet, g.boss_group, False)
+        hit_enemies = pygame.sprite.spritecollide(ammo, g.enemy_group, False)
+        hit_boss = pygame.sprite.spritecollide(ammo, g.boss_group, False)
         # only process first hit (to avoid being triggered multiple times in the game loop)
         if hit_enemies: 
             enemy = hit_enemies[0]
-            enemy.health -= 25 # Damage per bullet
+            enemy.health -= 50 * ch.hero.damage_multiplier # Damage per ammo
             enemy.check_and_reset()
-            bullet.kill()
-            break # Bullet can only hit one enemy
+            ammo.kill()
+            break # ammo can only hit one enemy
 
         if hit_boss:
             print("BOSS HIT")
             boss = hit_boss[0]
-            boss.health -=  15
+            boss.health -=  25 * ch.hero.damage_multiplier
             boss.check_and_reset()
-            bullet.kill()
+            ammo.kill()
             break
 
-    # Player iceballs hit enemies (more damage)
-    for iceball in g.iceball_group:
-        hit_enemies = pygame.sprite.spritecollide(iceball, g.enemy_group, False)
-        hit_boss = pygame.sprite.spritecollide(iceball, g.boss_group, False)
+    # Player bullets hit enemies (more damage)
+    for bullet in g.bullet_group:
+        hit_enemies = pygame.sprite.spritecollide(bullet, g.enemy_group, False)
+        hit_boss = pygame.sprite.spritecollide(bullet, g.boss_group, False)
         if hit_enemies:
             enemy = hit_enemies[0]
-            enemy.health -= 50
+            enemy.health -= 100 * ch.hero.damage_multiplier
             enemy.check_and_reset()
             enemy.dead = True
-            iceball.kill()
+            bullet.kill()
             break
 
         if hit_boss:
             boss = hit_boss[0]
-            boss.health -= 100 # supposed to be 30
+            boss.health -= 50 * ch.hero.damage_multiplier 
             boss.check_and_reset()
-            iceball.kill()
+            bullet.kill()
             break
 
-    # Enemy fireballs hit player
-    # for fireball in g.fireball_group:
-    #     if pygame.sprite.collide_rect(fireball, ch.hero):
-    #         if not ch.hero.invincible:
-    #             ch.hero.health -= 10
-    #             ch.hero.check_and_reset()
-    #         fireball.kill()
+    #Enemy fireballs hit player
+    for fireball in g.fireball_group:
+        if pygame.sprite.collide_rect(fireball, ch.hero):
+            if not ch.hero.invincible:
+                ch.hero.health -= fireball.damage
+                ch.hero.check_and_reset()
+                print(f'HIT damage={fireball.damage} Health={ch.hero.health} invincible={ch.hero.invincible}')
+            fireball.kill()
 
     # Collectible hit player (only once)
     hit_collectibles = pygame.sprite.spritecollide(ch.hero, g.collective_group, True,)
     for collectible in hit_collectibles:
         # Check which type of collectible was picked
-        if collectible.item_type == 'Health':
-            ch.hero.health += 20
-        if collectible.item_type == 'Ammo':
+        if collectible.item_type == 'HealthBox':
+            ch.hero.health += min(ch.hero.health + 20, ch.hero.max_health)
+        if collectible.item_type == 'AmmoBox':
             ch.hero.ammo += 5
         collectible.kill()
-
-    # Coins hit player
-    hit_coins = pygame.sprite.spritecollide(ch.hero, g.coins_group, True)
-    for coin in hit_coins:
-        ch.hero.coins_collected += 1
-        print("Updated self.collected with 1") # only prints once now
-        coin.kill()
 
     # Check power-up collisions
     for powerup in g.powerup_group:
@@ -337,11 +375,9 @@ def handle_collisions():
             powerup_manager.add_notification(message)
             powerup.kill()
 
-
-
 def create_explosion(x, y, size='medium', explosion_type='normal', explosion_group=None, particle_group=None):
     """
-    Spawn a complete explosion effect (explosion + particles)
+    Spawn a complete explosion effect (explosion + particles + screen shake)
     
     USAGE:
     ------
@@ -350,26 +386,28 @@ def create_explosion(x, y, size='medium', explosion_type='normal', explosion_gro
     
     When boss dies:
         create_explosion(boss.rect.centerx, boss.rect.centery, 'large', 'boss', explosion_group, particle_group)
-    
-    TEACHING NOTES:
-    ---------------
-    This is a "factory function" - creates multiple related objects at once.
-    Pro games use this pattern for:
-    - Explosions
-    - Powerups
-    - Enemy spawning
-    - Projectiles
-    
-    It's cleaner than creating objects manually everywhere.
     """
-    
+
+    # If no groups were passed in, use the game's own groups
+    if explosion_group is None:
+        explosion_group = g.explosion_group
+    if particle_group is None:
+        particle_group = g.particle_group
+
+    # SCREEN SHAKE: bigger explosions shake harder   (pixels, milliseconds)
+    shake_by_type = {'boss': (14, 800), 'player': (10, 600)}
+    shake_by_size = {'medium': (4, 220), 'large': (8, 450)}
+    strength = shake_by_type.get(explosion_type) or shake_by_size.get(size)
+    if strength:
+        shake.start(*strength)
+
     # Create main explosion
     explosion = Explosion(x, y, size, explosion_type)
-    if explosion_group:
+    if explosion_group is not None:     # NOT "if explosion_group:" -> an EMPTY group counts as False!
         explosion_group.add(explosion)
     
     # Create particles (more for bigger explosions)
-    if particle_group:
+    if particle_group is not None:
         particle_counts = {
             'small': 10,
             'medium': 20,

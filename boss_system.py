@@ -30,7 +30,7 @@ class Boss(pygame.sprite.Sprite):
 
         # Load boss image (make it bigger)
         try:
-            img = pygame.image.load('./helicopter-shoot/assets/images/enemy/boss.png')
+            img = pygame.image.load('assets/images/enemy/boss.png')
             self.image = pygame.transform.scale(img, (150, 100))
         except:
             # Fallback: big red rectangle
@@ -83,13 +83,16 @@ class Boss(pygame.sprite.Sprite):
         # Update health phase
         health_percent = (self.health / self.max_health) * 100
         if health_percent > 66:
-            self.phase = 1
+            if self.phase != 1:
+                self.phase = 1
+                print("Boss Phase 1!")
         elif health_percent > 33:
-            if self.phase == 1:
-                print("Boss Phase 2!")
+            if self.phase != 2:
                 self.phase = 2
+                print("Boss Phase 2!")
         else:
-            if self.phase == 2:
+            if self.phase != 3:
+                self.phase = 3
                 print("Boss Phase 3 - Final Stand!")
 
         # Movement pattern (figure-8 or sine wave)
@@ -133,6 +136,9 @@ class Boss(pygame.sprite.Sprite):
         if self.rect.x < con.SCREEN_WIDTH - 400:
             self.rect.x = con.SCREEN_WIDTH - 400
 
+        if self.rect.right > con.SCREEN_WIDTH:
+            self.rect.right = con.SCREEN_WIDTH
+
         # Attack patterns based on phase
         if self.phase == 1:
             self.phase1_attacks()
@@ -163,7 +169,7 @@ class Boss(pygame.sprite.Sprite):
         """Phase 3: Rapid fire + special attacks"""
         # Rapid
         if self.shoot_cooldown == 0:
-            self.shoot_triple()
+            self.shoot_tripple()
             self.shoot_cooldown = 30 # Very fast shooting
 
         # Special attack: Spread shot
@@ -171,38 +177,24 @@ class Boss(pygame.sprite.Sprite):
             self.shoot_spread()
             self.special_cooldown = 120 # Every 2 seconds
 
+    def make_fireball(self, x, y):
+        fireball = c.Bullet(x, y, 'Fireball', -1, 'Boss')
+        fireball.damage = 10 # Boss damage per hit
+        g.fireball_group.add(fireball)
+
     def shoot_single(self):
         """Shoot single bullet at player"""
-        bullet = c.Bullet(
-            self.rect.left, self.rect.centery,
-            'Fireball',
-            -1
-        )
-        g.fireball_group.add(bullet)
+        self.make_fireball(self.rect.left, self.rect.centery)
 
     def shoot_tripple(self):
         """Shoot 3 bullets in spread pattern"""
-        for angle in [-15, 0, 15]:
-            bullet = c.Bullet(
-                self.rect.left,
-                self.rect.centery,
-                'Fireball',
-                -1
-            )
-            # Add angle variation (you'd need to modify Bullet class for this)
-            g.fireball_group.add(bullet)
+        for y_offset in [-15, 0, 15]:
+            self.make_fireball(self.rect.left, self.rect.centery + y_offset)
 
     def shoot_spread(self):
         """Shoot 5 bullets in wide spread"""
         for i in range(5):
-            y_offset = (i - 2) * 30 # spread vertically
-            bullet = c.Bullet(
-                self.rect.left,
-                self.rect.centery + y_offset,
-                'Fireball',
-                -1
-            )
-            g.fireball_group.add(bullet)
+            self.make_fireball(self.rect.left, self.rect.centery + (i - 2) * 30)
 
     def draw(self, win):
         """Draw boss with health bar and intro text"""

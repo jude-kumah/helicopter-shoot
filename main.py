@@ -62,10 +62,10 @@ menu = UnifiedMenu()
 
 # Add screen scaling for phones
 screen = pygame.display.set_mode((c.SCREEN_WIDTH, c.SCREEN_HEIGHT), pygame.SCALED)
-pygame.display.set_caption('Chopper Shoot')
+pygame.display.set_caption('Helicopter Shoot')
 clock = pygame.time.Clock()
 
-SHOW_PERF = True # set to False when you're done measuring
+SHOW_PERF = False # set to False when you're done measuring
 perf = {}
 
 def mark(name, t0):
@@ -108,11 +108,12 @@ logo = pygame.image.load('assets/images/backgrounds/logo_alone.png')
 logo = pygame.transform.scale(logo, (300, 300))
 
 # apply .convert_alpha to surfaces
-player = ch.player.convert_alpha()
+player = ch.player_img.convert_alpha()
+ammo = col.ammo.convert_alpha()
 bullet = col.bullet.convert_alpha()
-iceball = col.iceball.convert_alpha()
-col.bullet.convert_alpha()
-col.iceball.convert_alpha()
+
+# col.ammo.convert_alpha()
+# col.bullet.convert_alpha()
 
 # CAMPAIGN MODE SETUP
 campaign = LevelSelectManager()
@@ -149,10 +150,9 @@ def reset_game():
 
     # Clear all sprite groups
     g.enemy_group.empty()
-    g.bullet_group.empty()
+    g.ammo_group.empty()
     g.fireball_group.empty()
-    g.iceball_group.empty()
-    g.coins_group.empty()
+    g.bullet_group.empty()
     g.boss_group.empty()
     g.powerup_group.empty()
     if hasattr(g, 'collective_group'):
@@ -161,7 +161,23 @@ def reset_game():
     # Reset player
     ch.hero.reset()
 
+    # Reset all power-up timers
+    ch.hero.rapid_fire_timer = 0
+    ch.hero.shield_timer = 0
+    ch.hero.double_damage_timer = 0
+    ch.hero.spread_shot_timer = 0
+    ch.hero.speed_boost_timer = 0
 
+    # Restore normal player abilities
+    ch.hero.shoot_cooldown_modifier = 1.0
+    ch.hero.damage_multiplier = 1
+    ch.hero.invincible = False
+    ch.hero.spread_shot = False
+    ch.hero.speed = 1
+
+    # Reset score when game restarts
+    f.reset_score_timer()
+    
 def load_next_level():
     """Load the next level in campaign"""
     global level_manager
@@ -178,14 +194,12 @@ def load_next_level():
         v.current_screen = c.CAMPAIGN_COMPLETE
         return False
 
-
 def level_button_rect(i):
     """Position of level button number i (used for drawing AND for tapping)"""
     button_width, button_height, button_spacing, start_y = 200, 60, 20, 150
     x = c.SCREEN_WIDTH // 2 - button_width // 2
     y = start_y + i * (button_height + button_spacing)
     return pygame.Rect(x, y, button_width, button_height)
-
 
 def start_selected_level(index):
     global level_manager
@@ -194,8 +208,6 @@ def start_selected_level(index):
     level_manager = AdvancedLevelManager(level_file)
     reset_game()
     v.current_screen = c.IN_GAME
-
-
 
 def handle_tap(pos):
     """Handle screen taps and on-screen menu controls."""
@@ -250,7 +262,6 @@ def handle_tap(pos):
     elif v.current_screen == c.GAME_OVER:
         reset_game()
         v.current_screen = c.IN_GAME
-
 
 def draw_level_select_screen(screen):
     screen.fill(c.BLACK)
@@ -496,58 +507,62 @@ async def main():
             if frame_count % (30 * 60) == 0:
                 save_system.auto_save()
 
+            # LOGIC (only while the pilot is alive)
             t0 = time.perf_counter()
+            boss_active = len(g.boss_group) > 0 and any(boss.alive for boss in g.boss_group)
             if ch.hero.alive:
-                boss_active = len(g.boss_group) > 0 and any(boss.alive for boss in g.boss_group)
-
+                death_time = None
                 if not boss_active:
                     v.scroll -= v.scroll_speed
-
                 level_manager.update(v.scroll)
                 powerup_manager.update(ch.hero)
-
                 if f.check_level_completion(level_manager, ch.hero) and not boss_active:
                     v.current_screen = c.LEVEL_COMPLETE
-                    mark('logic', t0)
+            mark('logic', t0)
 
-                t0 = time.perf_counter()
-                f.draw_bg(sky_cloud, mountain, screen, v.scroll)
-                mark('bg', t0)
+            # DRAWING (always, so explosions keep playing after you die)
+            t0 = time.perf_counter()
+            f.draw_bg(sky_cloud, mountain, screen, v.scroll)
+            mark('bg', t0)
 
-                t0 = time.perf_counter()
-                f.draw_and_update(screen)
-                f.spawn_objects_from_level(level_manager, v.scroll, ch.hero)
-                mark('objects', t0)
+            t0 = time.perf_counter()
+            f.draw_and_update(screen)
+            f.spawn_objects_from_level(level_manager, v.scroll, ch.hero)
+            f.shake.update()          # new random wobble for this frame
+            f.shake.apply(screen)     # shift the world (HUD is drawn after this, so it stays still)
+            mark('objects', t0)
 
-                t0 = time.perf_counter()
-                f.update_score(450, 10, screen)
-                f.draw_text('Health: ', 10, 13, screen)
-                ch.player_health.draw(ch.hero.health, screen)
+            t0 = time.perf_counter()
+            f.update_score(450, 10, screen)
+            f.draw_text('Health: ', 10, 13, screen)
+            ch.player_health.draw(ch.hero.health, screen)
 
-                f.draw_text('Ammo: ', 10, 40, screen)
-                for i in range(ch.hero.ammo):
-                    screen.blit(bullet, (65 + i * 10, 46))
+            f.draw_text('Ammo: ', 10, 40, screen)
+            for i in range(ch.hero.ammo):
+                screen.blit(ammo, (65 + (i * 10), 46))
 
-                f.draw_text('Iceball: ', 10, 60, screen)
-                for i in range(ch.hero.iceball):
-                    screen.blit(iceball, (65 + (i * 20), 55))
+            f.draw_text('Bullet: ', 10, 60, screen)
+            for i in range(ch.hero.bullet):
+                screen.blit(bullet, (65 + (i * 20), 64))
 
-                f.draw_text(f'Coins: {ch.hero.coins_collected}', 10, 80, screen)
+            level_info = level_manager.get_level_info()
+            f.draw_text(f"Level: {level_info['name']}", 10, c.SCREEN_HEIGHT - 60, screen)
 
-                level_info = level_manager.get_level_info()
-                f.draw_text(f"Level: {level_info['name']}", 10, c.SCREEN_HEIGHT - 60, screen)
+            progress_bar.draw(screen, level_manager.get_progress_percentage())
+            mark('hud', t0)
 
-                progress_bar.draw(screen, level_manager.get_progress_percentage())
-                mark('hud', t0)
-
-                # Player Controls
+            # SHOOTING (alive) or GAME OVER after a short pause (dead)
+            if ch.hero.alive:
                 key = pygame.key.get_pressed()
                 if key[K_LCTRL]:
-                    ch.hero.shoot_bullets()
+                    ch.hero.shoot_ammo()
                 if key[K_b]:
-                    ch.hero.shoot_iceball()
-
-                if not ch.hero.alive:
+                    ch.hero.shoot_bullets()
+            else:
+                if death_time is None:
+                    death_time = pygame.time.get_ticks()
+                elif pygame.time.get_ticks() - death_time > 1200:
+                    death_time = None
                     v.current_screen = c.GAME_OVER
             
         elif v.current_screen == c.PAUSED:
@@ -562,7 +577,7 @@ async def main():
 
         elif v.current_screen == c.LEVEL_COMPLETE:
             if not v.level_saved:
-                level_time = pygame.time.get_ticks() // 1000
+                level_time = (pygame.time.get_ticks() - f.score_start_time) // 1000
                 current_score = level_time
                 save_system.complete_level(
                     level_index=campaign.current_level_index,
@@ -573,8 +588,9 @@ async def main():
 
             # Draw the final frame underneath
             f.draw_bg(sky_cloud, mountain, screen, v.scroll)
-            f.draw_and_update(screen)
-
+            g.player_group.draw(screen)
+            for enemy in g.enemy_group:
+                enemy.draw(screen)
             # Draw completion screen on top
             f.handle_level_complete_screen(screen)
 

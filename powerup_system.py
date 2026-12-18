@@ -121,7 +121,7 @@ class PowerUp(pygame.sprite.Sprite):
 
         elif self.powerup_type == 'health_boost':
             player.max_health += 25
-            player.max_health = min(player.health + 50, player.max_health)
+            player.health = min(player.health + 50, player.max_health)
             return "MAX HEALTH +25!"
         
         elif self.powerup_type == 'speed_boost':
@@ -172,7 +172,8 @@ class PowerUpManager:
         if hasattr(player, 'speed_boost_timer') and player.speed_boost_timer > 0:
             player.speed_boost_timer -= 1
             if player.speed_boost_timer == 0:
-                player.speed -= 3
+                player.speed += 3
+                player.speed_boost_timer = self.duration
                 self.add_notification("Speed Boost Ended")
 
         # Update notifications
@@ -206,7 +207,7 @@ class PowerUpManager:
             hud_y += 30
 
         # Notifications
-        notify_y = con.SCREEN_HEIGHT // 2
+        notif_y = con.SCREEN_HEIGHT // 2
         for text, timer in self.notifications:
             alpha = min(255, timer * 2)
             notif_font = pygame.font.SysFont('arialblack', 18)
@@ -237,6 +238,4 @@ class PowerUpManager:
 
 # Initialize global power-up manger
 powerup_manager = PowerUpManager()
-
-        
 

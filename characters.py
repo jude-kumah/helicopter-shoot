@@ -53,28 +53,29 @@ class Enemy(pygame.sprite.Sprite):
     def load_enemy_image(self, enemy_type):
         """Load the correct image based on enemy type"""
         # You can customize these paths
+        print(f'Loading enemy type: {self.enemy_type}')
         try:
             if enemy_type == 'fast':
-                img = pygame.image.load('./helicopter-shoot/assets/images/enemy/fast_enemy.png')
+                img = pygame.image.load('assets/images/enemy/red_heli.png')
                 return pygame.transform.scale(img, (50, 25))
 
             elif enemy_type == 'tank':
-                img = pygame.image.load('./helicopter-shoot/assets/images/enemy/tank_enemy.png')
+                img = pygame.image.load('assets/images/enemy/tank_enemy.png')
                 return pygame.transform.scale(img, (80, 40))
             
             elif enemy_type == 'formation':
-                img = pygame.image.load('./helicopter-shoot/assets/images/enemy/formation_enemy.png')
+                img = pygame.image.load('assets/images/enemy/formation_enemy.png')
                 return pygame.transform.scale(img, (55, 28))
 
             else: # basic
-                img = pygame.image.load('./helicopter-shoot/assets/images/enemy/rocket/0.png')
+                img = pygame.image.load('assets/images/enemy/BBJ_Su.png')
                 return pygame.transform.scale(img, (60, 30))
 
         except Exception as e:
             print(f'Warning could not load enemy image for {enemy_type}: {e}')
             # Fallback if specific images don't exist
             try:
-                img = pygame.image.load('./helicopter-shoot/assets/images/enemy/rocket/0.png')
+                img = pygame.image.load('assets/images/enemy/rocket/0.png')
                 return pygame.transform.scale(img, (60, 30))
             except:
                 # Ultimate fallback: colored rectangle
@@ -147,7 +148,7 @@ class Enemy(pygame.sprite.Sprite):
         # Aggressive tracking
         if self.target.rect.centery > self.rect.centery:
             self.rect.y += 2
-        elif self.rect.centery < self.rect.centery:
+        elif self.target.rect.centery < self.rect.centery:
             self.rect.y -= 2
 
         # Only shoots when close
@@ -231,13 +232,12 @@ class Enemy(pygame.sprite.Sprite):
                 self.shoot_cooldown = 30
 
 
-
 class Player(pygame.sprite.Sprite):
     def __init__(self, image, x, y):
         pygame.sprite.Sprite.__init__(self)
         self.x = x
         self.y = y
-        self.speed = 10
+        self.speed = 1
         self.direction = 1 # facing to the right
         self.image = image
         self.image = pygame.transform.scale(self.image, (120, 70))
@@ -248,13 +248,12 @@ class Player(pygame.sprite.Sprite):
         self.gravity = 1
         self.high_gravity = 5
         self.shoot_cooldown = 0
-        self.ammo = 15 # 15
-        self.max_ammo = 20 # supposed to be 20
-        self.iceball = 20
-        self.max_iceball = 20 # supposed to be 3
+        self.ammo = 50  
+        self.max_ammo = 50 
+        self.bullet = 20
+        self.max_bullet = 20 
         self.health = 100
         self.max_health = 100
-        self.coins_collected = 0
 
         # Power up state variables
         self.rapid_fire_timer = 0
@@ -263,7 +262,7 @@ class Player(pygame.sprite.Sprite):
         self.spread_shot_timer = 0
         self.speed_boost_timer = 0
         self.shoot_cooldown_modifier = 1.0
-        self.damage_multipler = 1
+        self.damage_multiplier = 1
         self.invincible = False
         self.spread_shot = False
 
@@ -273,13 +272,13 @@ class Player(pygame.sprite.Sprite):
             # checking keyboard events and updating player
             key = pygame.key.get_pressed()
             if key[pygame.K_RIGHT]:
-                self.rect.x += self.gravity
+                self.rect.x += self.speed
             if key[pygame.K_LEFT]:
-                self.rect.x -= self.gravity
+                self.rect.x -= self.speed
             if key[pygame.K_DOWN]:
-                self.rect.y += self.gravity
+                self.rect.y += self.speed
             if key[pygame.K_UP]:
-                self.rect.y -= self.gravity
+                self.rect.y -= self.speed
                 
             else:
                 self.rect.y += self.gravity
@@ -298,11 +297,12 @@ class Player(pygame.sprite.Sprite):
             if self.shoot_cooldown > 0:
                 self.shoot_cooldown -= 1
 
-            # check for player collision with enemy
-            for enemy in g.enemy_group:
-                if pygame.sprite.collide_rect(self, enemy):
+        # check for player collision with enemy
+        for enemy in g.enemy_group:
+            if pygame.sprite.collide_rect(self, enemy):
+                if not self.invincible:
                     self.health -= 5
-                self.check_and_reset()
+                    self.check_and_reset()
 
     def check_and_reset(self):
         if self.health <= 0:
@@ -318,10 +318,11 @@ class Player(pygame.sprite.Sprite):
         self.dead = False
         self.health = self.max_health
         self.ammo = self.max_ammo
-        self.iceball = self.max_iceball
+        self.bullet = self.max_bullet
         self.shoot_cooldown = 0
 
-    def shoot_bullets(self):
+
+    def shoot_ammo(self):
         cool_down = int(20 * self.shoot_cooldown_modifier)
         if self.shoot_cooldown == 0 and self.ammo > 0:
             from sound_manager import sound_manager
@@ -330,45 +331,45 @@ class Player(pygame.sprite.Sprite):
             if self.spread_shot:
                 # Shoot 3 bullets
                 for offset in [-20, 0, 20]:
-                    bullet = c.Bullet(
+                    ammo = c.Bullet(
                         self.rect.centerx + (0.25 * self.rect.size[0] * self.direction),
                         self.rect.centery + offset,
-                        'Bullet',
+                        'Ammo',
                         self.direction
                     )
-                    g.bullet_group.add(bullet)
+                    g.ammo_group.add(ammo)
             else: 
-                bullet = c.Bullet(
+                ammo = c.Bullet(
                     self.rect.centerx + (0.25 * self.rect.size[0] * self.direction),
                     self.rect.centery,
-                    'Bullet',
+                    'Ammo',
                     self.direction
                 )
-                g.bullet_group.add(bullet)
+                g.ammo_group.add(ammo)
             self.ammo -= 1
 
-    def shoot_iceball(self):
-        if self.shoot_cooldown == 0 and self.iceball > 0:
+    def shoot_bullets(self):
+        if self.shoot_cooldown == 0 and self.bullet > 0:
             self.shoot_cooldown = 20
-            iceball = c.Bullet(
+            bullet = c.Bullet(
                 self.rect.centerx + (0.25 * self.rect.size[0] * self.direction),
                 self.rect.centery,
-                'Iceball',
+                'Bullet',
                 self.direction
             )
-            g.iceball_group.add(iceball)
-            self.iceball -= 1
+            g.bullet_group.add(bullet)
+            self.bullet -= 1
 
     def draw(self, win):
         win.blit(self.image, self.rect)
 
 
+# Instantiate the Player
 
+player_img = pygame.image.load('assets/images/player/idle/heli_right.png')
 
-player = pygame.image.load('assets/images/player/idle/heli_right.png')
-
-hero = Player(player, 100, con.SCREEN_HEIGHT // 2)
-save_system.apply_upgrades_to_player(hero)
+hero = Player(player_img, 100, con.SCREEN_HEIGHT // 2)
+save_system.apply_upgrades_to_player(hero) # Adds attributes from outside the Player class
 player_health = c.HealthBar(65, 16, hero.health, hero.health)
 g.player_group.add(hero)
 

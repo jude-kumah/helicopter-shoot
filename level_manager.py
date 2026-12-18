@@ -118,9 +118,14 @@ class LevelManager:
                     self.spawned_in_section.add(obj_id)
 
         # check powerups that should spawn
-        for powerup in section['collectibles']:
-            pass
-        return spawnable
+        for powerup in section.get('powerups', []):
+            spawn_world_x = powerup['x']
+            obj_id = powerup['id']
+        
+            if obj_id not in self.spawned_in_section:
+                if screen_right_edge >= spawn_world_x - 200:
+                    spawnable['powerups'].append(powerup)
+                    self.spawned_in_section.add(obj_id)
     
     def get_progress_percentage(self):
         """

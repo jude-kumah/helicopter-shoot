@@ -53,8 +53,8 @@ class SaveSystem:
             'levels': {},  # Individual level data
             'upgrades': {
                 'max_health': 100,
-                'max_ammo': 20, # must be 20
-                'max_iceballs': 90, # must be 3
+                'max_ammo': 40, # must be 20
+                'max_bullet': 20, # must be 3
                 'damage_multiplier': 1.0,
                 'speed_multiplier': 1.0,
             },
@@ -172,11 +172,11 @@ class SaveSystem:
         """Apply saved upgrades to player object"""
         upgrades = self.data['upgrades']
         player.max_health = upgrades['max_health']
-        player.health = player.max_health
+        player.health = player.health
         player.max_ammo = upgrades['max_ammo']
         player.ammo = player.max_ammo
-        player.max_iceball = upgrades['max_iceballs']
-        player.iceball = player.max_iceball
+        player.max_bullet = upgrades['max_bullet']
+        player.bullet = player.max_bullet
         # Apply multipliers if you implement them
     
     # ============= ACHIEVEMENTS =============
